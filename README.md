@@ -66,7 +66,7 @@ An 80/20 stratified split reserves the test set. Five-fold out-of-fold probabili
 
 ChromaDB ranks local character TF-IDF vectors by cosine similarity. BM25 ranks words. Reciprocal rank fusion selects relevant topic notes for rule-triggered alerts. The eight short notes in advisory.py are demonstration content based on the project report, not a reviewed aquaculture reference library. Thresholds are illustrative. Some features inform the classifier only. Do not use recommendations to dose chemicals or make autonomous treatment decisions.
 
-Offline advice is the default. To enable Groq, set GROQ_API_KEY in the server environment before starting uvicorn. This sends readings, prediction and retrieved excerpts to Groq for llama-3.3-70b-versatile. Never put the key in frontend code or Git. The system requests four phases and checks IDs and response format, not factual correctness. Missing evidence, invalid responses or provider errors select offline advice. Test calls use a mock provider.
+Offline advice is the default. To enable Groq, set GROQ_API_KEY in the server environment before starting uvicorn. This sends readings, prediction and retrieved excerpts to Groq for openai/gpt-oss-120b. Never put the key in frontend code or Git. The system requests four phases and checks IDs and response format, not factual correctness. Missing evidence, invalid responses or provider errors select offline advice. Test calls use a mock provider.
 
 ## Workbook run
 
@@ -78,7 +78,7 @@ Select Demo pond → Overview → Start simulation. This browser generates illus
 
 ## Pond and sample tools
 
-Use the pond selector to create or switch manual ponds. Existing manual entries belong to Pond 1. Clearing site data removes guest history. Demo samples are kept separate. AI advisory lets you select one reading, request a four-phase plan, ask independent sample questions, inspect estimated SHAP effects, or download a single-page PDF with measurements, top five effects and up to two priority checks. Chat uses local topic matching and retrieved notes. With GROQ_API_KEY, Llama can rank the supplied notes. Questions are sent to Groq when configured. No conversation history is sent.
+Use the pond selector to create or switch manual ponds. Existing manual entries belong to Pond 1. Clearing site data removes guest history. Demo samples are kept separate. AI advisory lets you select one reading, request a four-phase plan, ask independent sample questions, inspect estimated SHAP effects, or download a single-page PDF with measurements, top five effects and up to two priority checks. Chat uses local topic matching and retrieved notes. With GROQ_API_KEY, GPT-OSS 120B can rank the supplied notes. Questions are sent to Groq when configured. No conversation history is sent.
 
 Re-run training after updating. The trusted local model bundle now includes up to 32 randomly selected training rows for interventional permutation SHAP. Do not publish this artifact. Each row is paired with a random feature order and its reverse. Score differences are averaged over those paths. Contributions sum to the predicted class score minus the mean reference score. This is an approximation, and combinations of correlated inputs may be unrealistic.
 

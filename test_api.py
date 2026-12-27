@@ -33,10 +33,10 @@ def test_offline(client,monkeypatch):
     assert a['mode']=='offline' and 'oxygen' in a['evidence'] and len(a['plan'])==4
 
 @pytest.mark.parametrize('source',['oxygen','unknown'])
-def test_llama(client,monkeypatch,source):
+def test_gpt_oss(client,monkeypatch,source):
     monkeypatch.setenv('GROQ_API_KEY','test')
     async def mock(self,url,**kwargs):
-        assert kwargs['json']['model']=='llama-3.3-70b-versatile'
+        assert kwargs['json']['model']=='openai/gpt-oss-120b'
         plan={p:dict(action='Check oxygen.',source=source) for p in ['immediate','short_term','root_cause','monitoring']}
         return httpx.Response(200,request=httpx.Request('POST',url),json={'choices':[{'message':{'content':json.dumps(plan)}}]})
     monkeypatch.setattr(httpx.AsyncClient,'post',mock)
@@ -102,3 +102,15 @@ def test_full_alert_page(client):
     rows=client.post('/batch',json=[sample]*100).json()
     assert len(rows)==100 and rows[-1]['class']==client.post('/predict',json=sample).json()['class']
     assert client.post('/batch',json=[sample]*101).status_code==422
+
+@pytest.mark.parametrize('status', [200, 429])
+def test_groq_chat_and_quota(client, monkeypatch, status):
+    monkeypatch.setenv('GROQ_API_KEY', 'test')
+    async def mock(self, url, **kwargs):
+        assert url == 'https://api.groq.com/openai/v1/chat/completions'
+        assert kwargs['json']['model'] == 'openai/gpt-oss-120b'
+        return httpx.Response(status, request=httpx.Request('POST', url),
+            json={'choices':[{'message':{'content':'{"sources":["oxygen"]}'}}]})
+    monkeypatch.setattr(httpx.AsyncClient, 'post', mock)
+    result = client.post('/chat', json={'reading':sample,'question':'What should I check for oxygen?'}).json()
+    assert result['mode'] == ('openai/gpt-oss-120b' if status == 200 else 'Offline')

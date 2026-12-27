@@ -17,7 +17,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-MODEL='llama-3.3-70b-versatile'
+MODEL='openai/gpt-oss-120b'
 # Short editorial summaries for demonstration, not validated treatment protocols.
 NOTES={
  'oxygen':'Low dissolved oxygen hypoxia. Check aerators immediately and follow the pond emergency aeration protocol. Recheck oxygen with a calibrated meter.',
@@ -73,7 +73,7 @@ async def advise(index,r,result):
             context=dict(readings=r.model_dump(),prediction=result,evidence=evidence)
             async with httpx.AsyncClient(timeout=15) as client:
                 res=await client.post('https://api.groq.com/openai/v1/chat/completions',
-                    headers={'Authorization':'Bearer '+key},json={'model':MODEL,'temperature':0,
+                    headers={'Authorization':'Bearer '+key},json={'model':MODEL,'temperature':0,'reasoning_effort':'low','max_completion_tokens':1500,
                     'response_format':{'type':'json_object'},'messages':[{'role':'system','content':prompt},
                     {'role':'user','content':json.dumps(context)}]})
                 res.raise_for_status()
