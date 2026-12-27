@@ -19,7 +19,5 @@ services:
         fromDatabase:
           name: aquanexus-db
           property: connectionString
-      - key: WQD_URL
-        sync: false
       - key: OPENBLAS_NUM_THREADS
         value: "1"

@@ -88,3 +88,17 @@ def test_accounts(client):
     assert send('login',a).status_code==200
     assert state()['ponds'][1]['rows'][0]['r']==sample
     assert send('logout',{}).status_code==200
+
+def test_package_tampering(tmp_path):
+    from build_model import install
+    d=tmp_path/'deploy'
+    d.mkdir()
+    (d/'ensemble.bin').write_bytes(b'changed')
+    (d/'sha256.txt').write_text('invalid')
+    with pytest.raises(ValueError): install(tmp_path)
+    assert not (tmp_path/'model.joblib').exists()
+
+def test_full_alert_page(client):
+    rows=client.post('/batch',json=[sample]*100).json()
+    assert len(rows)==100 and rows[-1]['class']==client.post('/predict',json=sample).json()['class']
+    assert client.post('/batch',json=[sample]*101).status_code==422

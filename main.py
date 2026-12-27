@@ -40,6 +40,9 @@ app=FastAPI(title='AquaNexus AI',description='Intelligent Aquaculture Monitoring
 
 @app.get('/health')
 def health(request:Request):
+    from sqlalchemy import text
+    with request.app.state.engine.connect() as db:
+        db.execute(text('SELECT 1'))
     return dict(status='ok',source=request.app.state.bundle[1]['source'])
 
 @app.get('/model')
@@ -51,6 +54,9 @@ def predict(r:Reading,request:Request):
     model,meta,low,high=request.app.state.bundle
     x=[getattr(r,f) for f in FIELDS]
     scores=model.predict_proba([x])[0]
+    return summarize(r,x,scores,meta,low,high)
+
+def summarize(r,x,scores,meta,low,high):
     alerts=flags(r)
     return {'class':LABELS[scores.argmax()],'scores':dict(zip(LABELS,map(float,scores))),
         'source':meta['source'],'outside_training_range':[f for f,v,l,h in zip(FIELDS,x,low,high) if not l<=v<=h],
@@ -66,7 +72,10 @@ async def advisory(r:Reading,request:Request):
 def batch(items:list[Reading],request:Request):
     from fastapi import HTTPException
     if not 1<=len(items)<=100: raise HTTPException(422,'Provide 1 to 100 readings')
-    return [predict(r,request) for r in items]
+    model,meta,low,high=request.app.state.bundle
+    matrix=[[getattr(r,k) for k in FIELDS] for r in items]
+    scores=model.predict_proba(matrix)
+    return [summarize(r,x,s,meta,low,high) for r,x,s in zip(items,matrix,scores)]
 
 from fastapi.staticfiles import StaticFiles
 app.include_router(accounts.router)
