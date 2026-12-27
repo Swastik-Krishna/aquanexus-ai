@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+scikit-learn
+catboost
+lightgbm
+xgboost-cpu
+chromadb
+rank-bm25
+httpx
+pytest
+openpyxl
+pandas
+reportlab
+sqlalchemy
+psycopg[binary]
+argon2-cffi
+pgserver

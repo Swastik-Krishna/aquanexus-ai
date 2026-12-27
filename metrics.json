@@ -1,0 +1,48 @@
+{
+  "source": "uploaded",
+  "rows": 4187,
+  "test_rows": 838,
+  "train_rows": 3349,
+  "excluded_rows": 113,
+  "sha256": "5f50c56347c6314e1ac9bd3ce27e7edabd9a005eecd02713ad059cb388ece261",
+  "accuracy": 0.9976133651551312,
+  "macro_f1": 0.9976103909451802,
+  "confusion_matrix": [
+    [
+      280,
+      0,
+      0
+    ],
+    [
+      0,
+      280,
+      0
+    ],
+    [
+      0,
+      2,
+      276
+    ]
+  ],
+  "labels": [
+    "Excellent",
+    "Good",
+    "Poor"
+  ],
+  "features": [
+    "temperature",
+    "turbidity",
+    "do",
+    "bod",
+    "co2",
+    "ph",
+    "alkalinity",
+    "hardness",
+    "calcium",
+    "ammonia",
+    "nitrite",
+    "phosphorus",
+    "h2s",
+    "plankton"
+  ]
+}

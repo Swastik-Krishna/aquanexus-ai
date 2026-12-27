@@ -1,0 +1,16 @@
+{
+  "alkalinity": 100,
+  "ammonia": 0.3,
+  "bod": 7,
+  "calcium": 45,
+  "co2": 9,
+  "do": 3.2,
+  "h2s": 0,
+  "hardness": 120,
+  "nitrite": 0.1,
+  "ph": 7.5,
+  "phosphorus": 0.05,
+  "plankton": 2000,
+  "temperature": 28,
+  "turbidity": 35
+}
