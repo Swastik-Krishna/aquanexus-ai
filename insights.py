@@ -1,3 +1,4 @@
+from advisory import groq_key, groq_failure
 from io import BytesIO
 import json, os, re, textwrap
 import numpy as np
@@ -41,7 +42,7 @@ async def chat(question,r,p,index,model):
         top=sorted(ex['contributions'].items(),key=lambda kv:-abs(kv[1]))[:3]
         return dict(mode='Permutation SHAP',answer=intro+' Biggest score changes versus the reference (percentage points): '+', '.join(f'{k} {v*100:+.2f}' for k,v in top)+'. These are model effects, not causes.',sources=[])
     facts=' '.join(f'{names[i]} {getattr(r,FIELDS[i]):g} {units[i]}.' for i in matches)
-    key=os.getenv('GROQ_API_KEY')
+    key=groq_key()
     if key:
         try:
             async with httpx.AsyncClient(timeout=15) as c:
@@ -53,8 +54,9 @@ async def chat(question,r,p,index,model):
                 ids=json.loads(res.json()['choices'][0]['message']['content'])['sources']
                 if isinstance(ids,list) and 0<len(ids)<=3 and all(i in evidence for i in ids):
                     return dict(mode=MODEL,answer=' '.join([intro,facts]+[evidence[i] for i in ids]),sources=ids)
-        except (httpx.HTTPError,ValueError,TypeError,IndexError,KeyError):
-            pass
+            raise ValueError()
+        except (httpx.HTTPError,ValueError,TypeError,IndexError,KeyError) as exc:
+            groq_failure(exc)
     ids=list(evidence)[:2]
     if not matches and not re.search(r'alert|status|quality|check|next|kya|advice|action|risk',q):
         return dict(mode='Offline',answer='I can explain the model score, alerts or a reading such as oxygen, pH or ammonia. Which would you like?',sources=[])

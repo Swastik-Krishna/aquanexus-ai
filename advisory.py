@@ -1,4 +1,15 @@
-import os, json, re
+import os, json, re, logging
+
+def groq_key():
+    value = os.getenv('GROQ_API_KEY', '').strip().strip('"\x27').strip()
+    value = re.sub(r'^(?:GROQ_API_KEY\s*=\s*|Bearer\s+)', '', value, flags=re.I)
+    return value.strip().strip('"\x27').strip()
+
+def groq_failure(exc):
+    # Never log provider payloads, headers, exception messages or user readings.
+    status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+    logging.getLogger(__name__).warning("Groq fallback %s status=%s", type(exc).__name__, status)
+
 import chromadb
 from chromadb.config import Settings
 from rank_bm25 import BM25Okapi
@@ -54,10 +65,11 @@ async def advise(index,r,result):
     evidence={i:NOTES[i] for tag in tags if (i:=index.retrieve(tag))}
     phases=['immediate','short_term','root_cause','monitoring']
     response={'evidence':evidence,'mode':'offline','reference':'AquaNexus AI report, oxygen dynamics and advisory phases. Editorial demo notes.'}
-    key=os.getenv('GROQ_API_KEY')
+    key=groq_key()
     if key and set(tags)==set(evidence):
         try:
             prompt='Write a JSON object with exactly these keys: immediate, short_term, root_cause, monitoring. Each value is an object with action (short English recommendation) and source (one exact evidence ID). Use only supplied evidence, no numbers, dosing, chemicals, treatment or guarantees. Prioritize alerts over classification.'
+            prompt += ' Allowed source strings are ' + ', '.join(evidence) + '. Use the exact lowercase IDs. Example value format is {"action":"Check readings again.","source":"routine"}.'
             context=dict(readings=r.model_dump(),prediction=result,evidence=evidence)
             async with httpx.AsyncClient(timeout=15) as client:
                 res=await client.post('https://api.groq.com/openai/v1/chat/completions',
@@ -70,8 +82,9 @@ async def advise(index,r,result):
                 plan={k:Phase.model_validate(obj[k]) for k in phases}
                 if all(p.source in evidence and not re.search(r'\d|dos(e|ing)|chemical|guarantee|pesticide',p.action,re.I) for p in plan.values()):
                     return dict(response,mode=MODEL,plan=plan)
-        except (ValueError,TypeError,KeyError,IndexError,httpx.HTTPError):
-            pass
+            raise ValueError()
+        except (ValueError,TypeError,KeyError,IndexError,httpx.HTTPError) as exc:
+            groq_failure(exc)
     first=tags[0]
     response['plan']={k:dict(action=a,source=s) for k,a,s in zip(phases,[
         NOTES[first], 'Confirm abnormal readings and request specialist review.' if result['alerts'] or result['class']=='Poor' else NOTES['routine'],
