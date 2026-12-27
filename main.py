@@ -58,7 +58,7 @@ def predict(r:Reading,request:Request):
 
 def summarize(r,x,scores,meta,low,high):
     alerts=flags(r)
-    return {'class':LABELS[scores.argmax()],'scores':dict(zip(LABELS,map(float,scores))),
+    return {'class':LABELS[scores.argmax()],'scores':{label:round(float(score),12) for label,score in zip(LABELS,scores)},
         'source':meta['source'],'outside_training_range':[f for f,v,l,h in zip(FIELDS,x,low,high) if not l<=v<=h],
         'alerts':alerts,'priority_checks':[NOTES[i] for i in alerts],
         'notice':'Research only. Alerts override model results. Verify with a qualified aquaculture professional.'}
