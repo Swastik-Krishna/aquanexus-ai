@@ -1,4 +1,4 @@
-"""Install the approved model from a trusted private checkout."""
+"""Install the approved model from a trusted checkout."""
 from pathlib import Path
 from hashlib import sha256
 import os

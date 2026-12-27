@@ -51,7 +51,7 @@ Open http://127.0.0.1:3000 for the dashboard or http://127.0.0.1:3000/docs for i
 
 ## Data and model
 
-Use python build_model.py to install the bundled model from a trusted private checkout. For an optional synthetic run use python train.py --demo instead. This alternate mode uses 1,200 seeded synthetic rows with a deliberately simplified risk formula. Its scores measure agreement with a simulation only. They cannot reproduce the report's dataset or establish real-world performance. sample.csv shows the column format only. For labeled data run:
+Use python build_model.py to install the bundled model from a trusted checkout. For an optional synthetic run use python train.py --demo instead. This alternate mode uses 1,200 seeded synthetic rows with a deliberately simplified risk formula. Its scores measure agreement with a simulation only. They cannot reproduce the report's dataset or establish real-world performance. sample.csv shows the column format only. For labeled data run:
 
 ```sh
 python train.py --data WQD.xlsx
@@ -90,6 +90,6 @@ Alerts inspect up to 100 recent readings in the selected range when opened. Tren
 
 ## Render
 
-The blueprint requests free resources. Check provider retention and expiry before relying on a free database. The private checkout includes a fitted ensemble in deploy/. It contains learned model parameters and 30 aggregate reference vectors for SHAP. Its reference group means replace the 32 individual training examples used locally. The raw training workbook is not needed at deploy time. Keep this repo private. Only install trusted model files. A checksum detects corruption but does not authenticate the producer.
+The blueprint requests free resources. Check provider retention and expiry before relying on a free database. The repository includes a fitted ensemble in deploy/. It contains learned model parameters and 30 aggregate reference vectors for SHAP. Its reference group means replace the 32 individual training examples used locally. The raw training workbook is not needed at deploy time. Only install trusted model files. Keep the raw workbook, local model.joblib and database files out of version control. A checksum detects corruption but does not authenticate the producer.
 
 To refresh after retraining on the original workbook, run python package_model.py and review changes to deploy/ and metrics.json. The build command verifies the digest and installs the artifact. Render must supply DATABASE_URL from its PostgreSQL service. GROQ_API_KEY is optional. Leave paid inference disabled on a public demo unless access controls and budgets are configured.

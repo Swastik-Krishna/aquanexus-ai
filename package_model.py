@@ -1,4 +1,4 @@
-"""Prepare a private deployment bundle with aggregate SHAP references."""
+"""Prepare a deployment bundle with aggregate SHAP references."""
 from pathlib import Path
 import hashlib
 import json
