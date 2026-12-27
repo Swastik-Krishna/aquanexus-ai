@@ -1,7 +1,42 @@
 # AquaNexus AI
-Intelligent Aquaculture Monitoring and Advisory System
 
-Responsive web dashboard and FastAPI research prototype. Use Python 3.12 on Linux x86_64 for the tested environment.
+**Intelligent Aquaculture Monitoring and Advisory System**
+
+AquaNexus AI classifies pond water as **Excellent**, **Good** or **Poor** from 14 measurements. Run a simulated oxygen drop, inspect the model’s decision, and generate a report for the same sample. No sensor hardware is required.
+
+![AquaNexus dashboard showing dissolved oxygen and temperature trends alongside model scores](docs/images/dashboard.png)
+
+[Run locally](#quick-start) · [Model evaluation](#model-evaluation) · [Advisory](#advice) · [Deployment](#render)
+
+## Explore a sample
+
+| Simulate an oxygen drop | Review the response |
+| --- | --- |
+| [![Dark-mode sensor simulator with declining oxygen](docs/images/simulator.png)](docs/images/simulator.png) | [![Four-phase offline guidance for the selected oxygen-drop sample](docs/images/advisory.png)](docs/images/advisory.png) |
+| Select **Demo pond → Start simulation → Oxygen drop**. Pause to inspect the latest measurements. | Open **AI advisory → Generate advisory**. Review flagged parameters, check sources and download the PDF. |
+
+### Explain the prediction
+
+**Explain score** shows how each feature changes the predicted class score relative to a reference. The bars estimate model effects in percentage points. They do not identify the physical cause of a water quality problem.
+
+![Permutation SHAP contributions to the Poor class score for the simulated sample](docs/images/shap.png)
+
+## Model evaluation
+
+| Measure | Result |
+| --- | ---: |
+| Workbook records | 4,300 |
+| Excluded by input limits | 113 |
+| Training samples | 3,349 |
+| Correct holdout predictions | 836 / 838 |
+| Holdout accuracy | 99.76% |
+| Macro F1 | 0.9976 |
+
+Both errors were **Poor** samples predicted as **Good**. Keep threshold alerts visible even when the classifier gives a favorable result. These results describe one stratified split of the supplied workbook. Farm-level performance has not been validated. See [metrics.json](metrics.json) for the confusion matrix.
+
+## Quick start
+
+Use Python 3.12 on Linux x86_64. Only install the packaged model from a trusted checkout. The original workbook is unnecessary for this demo.
 
 ```sh
 python3.12 -m venv .venv
